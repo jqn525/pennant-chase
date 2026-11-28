@@ -25,3 +25,13 @@ export function seasonLabel(s) {
   if (s.phase === "playoffs") return `Year ${s.year} · ${s.playoffs?.round === "final" ? "Pennant Cup final" : "semifinal"}`;
   return `Year ${s.year} · game ${Math.min(s.gameIndex + 1, LEAGUE.seasonGames)} of ${LEAGUE.seasonGames}`;
 }
+
+// How far through the game in progress we are, 0–1, by half-inning.
+// Timed work (training, construction) advances one game at a time; this lets
+// its bar creep forward during the game instead of jumping at the final out.
+export function gameFraction(s) {
+  const g = s.live;
+  if (!g || g.over || s.phase === "draft") return 0;
+  const halves = ((g.inning || 1) - 1) * 2 + (g.half === "bottom" ? 1 : 0);
+  return Math.min(17 / 18, Math.max(0, halves / 18));
+}

@@ -4,6 +4,7 @@ import { AREAS, AREA_IDS, lanes, nextHire, hireLane, cancelProgram, assignLane, 
 import { TRAINING } from "../game/constants.js";
 import { isOpen } from "../game/unlocks.js";
 import { money } from "./fmt.js";
+import { gameFraction } from "./metrics.js";
 import { Head } from "./Head.jsx";
 
 export default function Coaching({ f }) {
@@ -25,7 +26,8 @@ export default function Coaching({ f }) {
         <ul className="feed build-list">
           {list.map((l, i) => {
             const p = l.prog;
-            const done = p ? (p.games - p.left) / p.games : 0;
+            // whole games played, plus the share of the game in progress
+            const done = p ? Math.min(1, (p.games - p.left + (p.stalled ? 0 : gameFraction(s))) / p.games) : 0;
             return (
               <li key={i}>
                 <span className="grow">

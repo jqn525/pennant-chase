@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { projects, cancelBuild } from "../game/construction.js";
 import { money } from "./fmt.js";
+import { gameFraction } from "./metrics.js";
 import { Head } from "./Head.jsx";
 
 export default function Construction({ f }) {
@@ -17,7 +18,7 @@ export default function Construction({ f }) {
       <div className="card card--m">
         <ul className="feed build-list">
           {list.map((b) => {
-            const done = (b.games - b.left) / b.games;
+            const done = Math.min(1, (b.games - b.left + (b.stalled ? 0 : gameFraction(s))) / b.games);
             return (
               <li key={b.id}>
                 <span className="grow">
